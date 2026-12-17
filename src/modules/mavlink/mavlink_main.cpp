@@ -2301,6 +2301,13 @@ constexpr StreamRateDefault streams_mode_distance_sensor[] = {
 #endif // !CONSTRAINED_FLASH
 };
 
+constexpr StreamRateDefault streams_mode_ifc[] = {
+	{"ATTITUDE_QUATERNION", unlimited_rate},
+	{"GLOBAL_POSITION_INT", unlimited_rate},
+	{"GPS_GLOBAL_ORIGIN", 1.0f},
+	{"LOCAL_POSITION_NED", unlimited_rate},
+};
+
 } // namespace
 
 int
@@ -2386,6 +2393,10 @@ Mavlink::configure_streams_to_default(const char *configure_single_stream)
 
 	case MAVLINK_MODE_DISTANCE_SENSOR:
 		configure_streams_local(streams_mode_distance_sensor);
+		break;
+
+	case MAVLINK_MODE_IFC:
+		configure_streams_local(streams_mode_ifc);
 		break;
 
 	default:
@@ -2655,6 +2666,9 @@ Mavlink::task_main(int argc, char *argv[])
 
 					} else if (strcmp(myoptarg, "distance_sensor") == 0) {
 						_mode = MAVLINK_MODE_DISTANCE_SENSOR;
+
+					} else if (strcmp(myoptarg, "ifc") == 0) {
+						_mode = MAVLINK_MODE_IFC;
 
 					} else {
 						PX4_ERR("invalid mode");
@@ -4084,7 +4098,7 @@ $ mavlink stream -u 14556 -s HIGHRES_IMU -r 50
 	PRINT_MODULE_USAGE_PARAM_STRING('t', "127.0.0.1", nullptr,
 					 "Partner IP, can also be p:<param_name> (broadcasting can be enabled via -p flag)", true);
 #endif
-	PRINT_MODULE_USAGE_PARAM_STRING('m', "normal", "custom|camera|onboard|osd|magic|config|iridium|minimal|extvision|extvisionmin|gimbal|onboard_low_bandwidth|uavionix|low_bandwidth|distance_sensor",
+	PRINT_MODULE_USAGE_PARAM_STRING('m', "normal", "custom|camera|onboard|osd|magic|config|iridium|minimal|extvision|extvisionmin|gimbal|onboard_low_bandwidth|uavionix|low_bandwidth|distance_sensor|ifc",
 					"Mode: sets default streams and rates", true);
 	PRINT_MODULE_USAGE_PARAM_STRING('n', nullptr, "<interface_name>", "wifi/ethernet interface name", true);
 #if defined(CONFIG_NET_IGMP) && defined(CONFIG_NET_ROUTE)

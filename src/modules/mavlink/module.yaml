@@ -85,6 +85,8 @@ parameters:
                 11: Onboard Low Bandwidth
                 12: ADS-B/Traffic (uAvionix)
                 13: Low Bandwidth
+                #14: Distance Sensor # hidden
+                15: IFC
             reboot_required: true
             num_instances: *max_num_config_instances
             default: [0, 2, 0]

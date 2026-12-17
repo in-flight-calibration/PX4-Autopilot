@@ -24,6 +24,7 @@ The available profiles (in source-code declaration order) are:
 - _ADS-B/Traffic (uAvionix)_ (`MAVLINK_MODE_UAVIONIX`): Link to a traffic receiver such as an ADS-B or FLARM device, plus the messages a uAvionix ADS-B beacon needs.
   With [message signing](../mavlink/message_signing.md) active, unsigned `ADSB_VEHICLE` and `COLLISION` are only accepted on links in this mode.
 - _Distance Sensor_ (`MAVLINK_MODE_DISTANCE_SENSOR`): Streams distance sensor data at unlimited rate.
+- _IFC_ (`MAVLINK_MODE_IFC`): Streams the attitude, local and global position at unlimited rate, plus the global origin, for in-flight camera calibration on a companion computer.
 
 :::tip
 The profile defines the _default_ messages and rates.
