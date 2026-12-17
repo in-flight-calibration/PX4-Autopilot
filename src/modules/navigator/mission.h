@@ -61,6 +61,7 @@ public:
 
 	virtual void on_inactive() override;
 	virtual void on_activation() override;
+	virtual void on_active() override;
 
 	/**
 	 * Set the current mission item.
@@ -80,6 +81,11 @@ public:
 private:
 
 	bool setNextMissionItem() override;
+
+	/**
+	 * Recheck the mission after a Home update while armed on the ground, before takeoff
+	 */
+	void recheckAfterHomeUpdateOnGround();
 
 	/**
 	 * Returns true if we need to move to waypoint location after vtol takeoff
@@ -104,4 +110,21 @@ private:
 				  size_t &num_found_items);
 
 	bool _need_mission_save{false};
+
+#if CONFIG_NAVIGATOR_FULL_MISSION_CACHE_SIZE > 0
+	/** MIS_ROUTE_JOIN is set and the airframe joins. */
+	bool routeJoinEnabled() const;
+
+	/**
+	 * Plan a join onto the route and store its branch-in point. Within the acceptance radius of the landing it would
+	 * join, it only makes that landing the current item. Only called with routeJoinEnabled().
+	 */
+	void trySetRouteJoinOnActivation();
+
+	DEFINE_PARAMETERS_CUSTOM_PARENT(
+		MissionBase,
+		(ParamInt<px4::params::MIS_ROUTE_JOIN>)    _param_mis_route_join,
+		(ParamFloat<px4::params::MIS_MC_SEG_DIST>) _param_mis_mc_seg_dist
+	)
+#endif // CONFIG_NAVIGATOR_FULL_MISSION_CACHE_SIZE
 };
