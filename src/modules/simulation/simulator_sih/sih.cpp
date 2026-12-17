@@ -186,6 +186,7 @@ void Sih::lockstep_loop()
 	PX4_INFO("Simulation with %.1fx speedup. Loop with (%d us wall time interval)", (double)speed_factor, rt_interval_us);
 	uint64_t pre_compute_wall_time_us;
 	uint64_t deadline_wall_time_us = micros();
+	constexpr uint64_t max_backlog_us = 100'000;
 
 	while (!should_exit()) {
 		pre_compute_wall_time_us = micros();
@@ -237,10 +238,11 @@ void Sih::lockstep_loop()
 		}
 
 		// Sleep until an absolute deadline so that sleep overshoot does not accumulate and slow down simulation time.
-		// After falling behind by more than one step (CPU overload), restart from now instead of catching up in a burst.
+		// Steps delayed by a stall run without sleeping until simulation time has caught up with wall time; only a backlog
+		// longer than max_backlog_us (sustained CPU overload) is dropped, so a long freeze does not end in a long burst.
 		current_wall_time_us = micros();
 
-		if (current_wall_time_us > deadline_wall_time_us + rt_interval_us) {
+		if (current_wall_time_us > deadline_wall_time_us + max_backlog_us) {
 			deadline_wall_time_us = current_wall_time_us;
 		}
 
