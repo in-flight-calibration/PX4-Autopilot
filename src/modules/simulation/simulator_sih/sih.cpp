@@ -163,7 +163,7 @@ static uint64_t micros()
 
 void Sih::lockstep_loop()
 {
-	int rate = math::min(_param_imu_gyro_ratemax.get(), _param_imu_integ_rate.get());
+	int rate = _param_imu_gyro_ratemax.get();
 
 	// default to 400Hz (2500 us interval)
 	if (rate <= 0) {
@@ -185,6 +185,7 @@ void Sih::lockstep_loop()
 	PX4_INFO("Simulation loop with %d Hz (%d us sim time interval)", rate, sim_interval_us);
 	PX4_INFO("Simulation with %.1fx speedup. Loop with (%d us wall time interval)", (double)speed_factor, rt_interval_us);
 	uint64_t pre_compute_wall_time_us;
+	uint64_t deadline_wall_time_us = micros();
 
 	while (!should_exit()) {
 		pre_compute_wall_time_us = micros();
@@ -205,8 +206,7 @@ void Sih::lockstep_loop()
 
 		if (_last_actuator_output_time <= 0) {
 			PX4_DEBUG("SIH starting up - no lockstep yet");
-			current_wall_time_us = micros();
-			sleep_time = math::max(0, sim_interval_us - (int)(current_wall_time_us - pre_compute_wall_time_us));
+			deadline_wall_time_us += sim_interval_us;
 
 		} else {
 			// Holding a component of our own keeps the barrier closed until this step's data is out, so
@@ -233,9 +233,18 @@ void Sih::lockstep_loop()
 				usleep(100);
 			}
 
-			current_wall_time_us = micros();
-			sleep_time = math::max(0, rt_interval_us - (int)(current_wall_time_us - pre_compute_wall_time_us));
+			deadline_wall_time_us += rt_interval_us;
 		}
+
+		// Sleep until an absolute deadline so that sleep overshoot does not accumulate and slow down simulation time.
+		// After falling behind by more than one step (CPU overload), restart from now instead of catching up in a burst.
+		current_wall_time_us = micros();
+
+		if (current_wall_time_us > deadline_wall_time_us + rt_interval_us) {
+			deadline_wall_time_us = current_wall_time_us;
+		}
+
+		sleep_time = (int)(deadline_wall_time_us > current_wall_time_us ? deadline_wall_time_us - current_wall_time_us : 0);
 
 		_achieved_speedup = 0.99f * _achieved_speedup + 0.01f * ((float)sim_interval_us / (float)(
 					    current_wall_time_us - pre_compute_wall_time_us + sleep_time));

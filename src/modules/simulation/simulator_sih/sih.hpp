@@ -388,7 +388,6 @@ private:
 	// parameters defined in sih_params.c
 	DEFINE_PARAMETERS(
 		(ParamInt<px4::params::IMU_GYRO_RATEMAX>) _param_imu_gyro_ratemax,
-		(ParamInt<px4::params::IMU_INTEG_RATE>) _param_imu_integ_rate,
 		(ParamFloat<px4::params::SIH_MASS>) _param_sih_mass,
 		(ParamFloat<px4::params::SIH_IXX>) _param_sih_ixx,
 		(ParamFloat<px4::params::SIH_IYY>) _param_sih_iyy,
